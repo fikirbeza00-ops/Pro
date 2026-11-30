@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>N — Chicken Road Bot Studio</title>
+  <title>N — Chicken Road Bot Studio (PC Screen Scan)</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -14,89 +14,90 @@
         <div class="logo-n" aria-label="Logo N">N</div>
         <div>
           <h1 class="brand-title">Chicken Road Bot Studio</h1>
-          <p class="brand-sub">PC Strategy IDE • Millisecond Loop • Auto Error Diagnostics</p>
+          <p class="brand-sub">PC Screen Scanner • Live Strategy Engine • Game Action Bridge</p>
         </div>
       </div>
 
       <div class="topbar-controls">
         <span id="statusBadge" class="badge badge-idle">IDLE</span>
+        <button id="scanBtn" class="btn btn-secondary" type="button">Scan PC Screen</button>
+        <button id="stopScanBtn" class="btn btn-ghost" type="button" disabled>Stop Scan</button>
         <button id="runBtn" class="btn btn-primary" type="button">Run Bot</button>
-        <button id="stopBtn" class="btn btn-danger" type="button" disabled>Stop</button>
-        <button id="stepBtn" class="btn btn-secondary" type="button">Step (1ms)</button>
-        <button id="resetBtn" class="btn btn-ghost" type="button">Reset Arena</button>
+        <button id="stopBtn" class="btn btn-danger" type="button" disabled>Stop Bot</button>
+        <button id="stepBtn" class="btn btn-secondary" type="button">Step</button>
+        <button id="resetBtn" class="btn btn-ghost" type="button">Reset</button>
       </div>
     </header>
 
     <!-- Main Workspace -->
     <main class="workspace">
-      <!-- Left Column: Code Editor & Strategy Options -->
+      <!-- Left Column: Code Editor & Scan/Action Controls -->
       <section class="panel editor-panel">
         <div class="panel-header">
           <h2>Bot Code Editor</h2>
           <div class="editor-actions">
-            <button id="formatBtn" class="btn btn-sm btn-ghost" type="button">Validate Code</button>
+            <button id="validateBtn" class="btn btn-sm btn-ghost" type="button">Validate Code</button>
             <button id="loadSampleBtn" class="btn btn-sm btn-ghost" type="button">Load Sample</button>
           </div>
         </div>
 
         <div class="options-grid">
           <label class="option-item">
-            <span>Loop Interval (ms)</span>
-            <input id="intervalInput" type="number" min="1" max="2000" value="16" />
+            <span>Scan / Tick (ms)</span>
+            <input id="intervalInput" type="number" min="5" max="2000" value="30" />
           </label>
 
           <label class="option-item">
-            <span>Max Ticks / Run</span>
-            <input id="maxTicksInput" type="number" min="10" max="50000" value="2000" />
-          </label>
-
-          <label class="option-item">
-            <span>Auto-Stop on Error</span>
-            <select id="autoStopSelect">
-              <option value="true" selected>Enabled (Safe)</option>
-              <option value="false">Disabled (Log Only)</option>
+            <span>Input Mode</span>
+            <select id="inputModeSelect">
+              <option value="hybrid" selected>Screen Scan (Fallback Sim)</option>
+              <option value="screen">Strict Screen Scan Only</option>
+              <option value="sim">Test Arena Simulation</option>
             </select>
           </label>
 
           <label class="option-item">
-            <span>Speed Multiplier</span>
-            <select id="speedSelect">
-              <option value="1">1x Normal</option>
-              <option value="5" selected>5x Fast</option>
-              <option value="20">20x Turbo</option>
-            </select>
+            <span>Game Target Link / Window</span>
+            <input id="gameUrlInput" type="text" placeholder="https://example-game-url" />
+          </label>
+
+          <label class="option-item">
+            <span>Open &amp; Focus Game</span>
+            <button id="openGameBtn" class="btn btn-sm btn-secondary" type="button">Open Game Tab</button>
           </label>
         </div>
 
         <textarea id="codeEditor" class="code-editor" spellcheck="false"></textarea>
 
         <div class="helper-box">
-          <strong>Strategy API:</strong> Define <code>decideMove(state)</code> returning
-          <code>"UP"</code>, <code>"DOWN"</code>, <code>"LEFT"</code>, <code>"RIGHT"</code>, or <code>"STAY"</code>.
-          Available in <code>state</code>: <code>chicken</code>, <code>goal</code>, <code>lanes</code>, <code>tick</code>, <code>score</code>.
+          <strong>PC Screen Scan + Action Bridge:</strong> Click <code>Scan PC Screen</code> to capture your game window/screen.
+          <code>decideMove(state)</code> receives live <code>state.chicken</code>, <code>state.goal</code>, <code>state.lanes</code>, and <code>state.source</code> (<code>"screen"</code> or <code>"sim"</code>),
+          and sends moves via <code>BroadcastChannel("chicken-road-bot")</code> + key events.
         </div>
       </section>
 
-      <!-- Right Column: Live Test Arena & Error/Log Console -->
+      <!-- Right Column: Live PC Screen Scanner & Diagnostics -->
       <section class="panel right-column">
         <div class="arena-section">
           <div class="panel-header">
-            <h2>Chicken Road Test Arena</h2>
+            <h2>PC Screen Scanner &amp; Arena View</h2>
             <div class="telemetry">
+              <span>Source: <strong id="sourceStat">SIM</strong></span>
               <span>Tick: <strong id="tickStat">0</strong></span>
-              <span>Score: <strong id="scoreStat">0</strong></span>
-              <span>Last Loop: <strong id="execMsStat">0.00 ms</strong></span>
+              <span>Move: <strong id="lastMoveStat">NONE</strong></span>
+              <span>Loop: <strong id="execMsStat">0.00 ms</strong></span>
             </div>
           </div>
 
           <div class="canvas-wrap">
+            <video id="screenVideo" class="hidden" autoplay muted playsinline></video>
             <canvas id="gameCanvas" width="640" height="360"></canvas>
           </div>
         </div>
 
         <div class="diagnostics-section">
           <div class="panel-header">
-            <h2>Error &amp; Execution Console</h2>
+            <h2>Error &amp; Action Console</h2>
             <button id="clearLogsBtn" class="btn btn-sm btn-ghost" type="button">Clear Console</button>
           </div>
 
